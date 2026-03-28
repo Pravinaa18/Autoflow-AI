@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AutoFlow AI Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            backdrop-filter: blur(15px);
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 95%;
+            padding: 10px;
+            margin-top: 10px;
+            background: #00c6ff;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0072ff;
+        }
+
+        .toggle {
+            margin-top: 10px;
+            cursor: pointer;
+            color: #00c6ff;
+        }
+
+        .demo {
+            margin-top: 15px;
+            background: #ff7e5f;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🤖 AutoFlow AI</h2>
+
+    <p id="title">Login</p>
+
+    <input type="text" id="username" placeholder="Username">
+
+    <input type="password" id="password" placeholder="Password">
+
+    <select id="role">
+        <option>Manager</option>
+        <option>Employee</option>
+        <option>AI Agent</option>
+    </select>
+
+    <button onclick="submitForm()">Continue</button>
+
+    <button class="demo" onclick="demoLogin()">🚀 Demo Entry</button>
+
+    <div class="toggle" onclick="toggleForm()">
+        Switch to Signup
+    </div>
+
+</div>
+
+<script>
+let isLogin = true;
+
+function toggleForm() {
+    isLogin = !isLogin;
+    document.getElementById("title").innerText = isLogin ? "Login" : "Signup";
+    const toggleBtn = document.querySelector(".toggle");
+    toggleBtn.innerText = isLogin ? "Switch to Signup" : "Switch to Login";
+}
+
+function submitForm() {
+    let user = document.getElementById("username").value;
+    let role = document.getElementById("role").value;
+
+    if (!user) {
+        alert("⚠️ Access Denied: Please enter a Username.");
+        return;
+    }
+
+    // 1. SAVE TO "BACKEND" (LocalStorage)
+    localStorage.setItem("currentUser", user);
+    localStorage.setItem("userRole", role);
+    localStorage.setItem("isLoggedIn", "true");
+
+    // 2. VISUAL FEEDBACK
+    document.getElementById("title").innerText = "AUTHENTICATING...";
+    document.querySelector(".container").style.border = "1px solid #00c6ff";
+
+    // 3. REDIRECT
+    setTimeout(() => {
+        window.location.href = "index.html"; 
+    }, 1000);
+}
+
+function demoLogin() {
+    localStorage.setItem("currentUser", "Guest_Agent");
+    localStorage.setItem("userRole", "AI Agent");
+    localStorage.setItem("isLoggedIn", "true");
+    window.location.href = "index.html";
+}
+
+function demoLogin() {
+    alert("Bypassing Credentials... Entering Demo Workspace 🚀");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

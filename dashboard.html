@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFlow AI | Task Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --navy: #0a192f; --teal: #64ffda; --bg: #f8fafc; --danger: #ff4d4d; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); }
+
+        /* Dashboard Layout */
+        .container { padding: 40px; max-width: 1000px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        
+        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+    <div class="stat-card">
+        <h3>Total Tasks</h3>
+        <p id="count-total">3</p>
+    </div>
+    <div class="stat-card" style="border-top: 4px solid #f1c40f;">
+        <h3>Pending</h3>
+        <p id="count-pending">3</p>
+    </div>
+    <div class="stat-card" style="border-top: 4px solid #ff4d4d;">
+        <h3>Delayed</h3>
+        <p id="count-delayed" style="color: #ff4d4d;">1</p>
+    </div>
+</div>
+        
+        /* Individual Card Colors */
+        .total-card { border-bottom-color: var(--navy); }
+        .pending-card { border-bottom-color: #f1c40f; }
+        .delayed-card { border-bottom-color: var(--danger); }
+
+        /* Task Table */
+        <div class="section-card" style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+    <h2>🔄 Task Status Updates</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                <th>Task</th><th>Deadline</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="task-body">
+            <tr id="row-1">
+                <td>Project Report</td>
+                <td style="color: red; font-weight: bold;">Delayed</td>
+                <td><button class="btn-complete" onclick="markCompleted('row-1', 'Project Report', true)">Mark as Completed</button></td>
+            </tr>
+            <tr id="row-2">
+                <td>Client Call</td>
+                <td>Tomorrow</td>
+                <td><button class="btn-complete" onclick="markCompleted('row-2', 'Client Call', false)">Mark as Completed</button></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="color: var(--navy); margin-bottom: 30px;">📊 AutoFlow AI Dashboard</h1>
+
+    <div class="grid">
+        <div class="card total-card">
+            <h3>Total Tasks</h3>
+            <p id="stat-total">10</p>
+        </div>
+        <div class="card Completed-card">
+            <h3>Completed</h3>
+            <p id="stat-Completed">10</p>
+        </div>
+        <div class="card pending-card">
+            <h3>Pending</h3>
+            <p id="stat-pending">8</p>
+        </div>
+        <div class="card delayed-card">
+            <h3>Delayed</h3>
+            <p id="stat-delayed" style="color: var(--danger);">2</p>
+        </div>
+    </div>
+
+    <div class="task-section">
+        <h2 style="margin-top:0">📋 Task Manager Agent</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Task Name</th>
+                    <th>Assignee</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="task-list">
+                <tr id="t1" data-delayed="true">
+                    <td>Prepare Project Report</td>
+                    <td>Ravi</td>
+                    <td style="color: var(--danger); font-weight:bold;">Delayed</td>
+                    <td><button class="btn-done" onclick="resolveTask('t1')">Mark Done</button></td>
+                </tr>
+                <tr id="t2" data-delayed="false">
+                    <td>Client Follow-up</td>
+                    <td>Anjali</td>
+                    <td style="color: #f1c40f; font-weight:bold;">Pending</td>
+                    <td><button class="btn-done" onclick="resolveTask('t2')">Mark Done</button></td>
+                </tr>
+                <tr id="t3" data-delayed="true">
+                    <td>Finalize UI Design</td>
+                    <td>Suresh</td>
+                    <td style="color: var(--danger); font-weight:bold;">Delayed</td>
+                    <td><button class="btn-done" onclick="resolveTask('t3')">Mark Done</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Inside <div id="dashboard" class="page active"> -->
+
+<div class="voice-command-strip">
+    <div class="ai-status-indicator">
+        <div class="pulse-ring"></div>
+        <span id="voice-status-text">AI ASSISTANT STANDBY</span>
+    </div>
+    
+    <div class="voice-controls-horizontal">
+        <div id="waveform-container" class="waveform">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <button id="mic-dash-btn" onclick="startVoice()">
+            🎙️ Start Voice Command
+        </button>
+    </div>
+</div>
+
+<div class="ai-input-wrapper">
+    <input type="text" id="ai-input" placeholder="Type or use voice command...">
+    <button class="btn-run" onclick="triggerAgents()">Run Agents</button>
+</div>
+
+<script>
+    function resolveTask(rowId) {
+        const row = document.getElementById(rowId);
+        const isDelayed = row.getAttribute('data-delayed') === "true";
+
+        // 1. UI Feedback: Hide the task
+        row.style.display = "none";
+
+        // 2. Logic: Update Dashboard Metrics
+        const total = document.getElementById('stat-total');
+        const pending = document.getElementById('stat-pending');
+        const delayed = document.getElementById('stat-delayed');
+
+        // Always reduce Total and Pending
+        total.innerText = parseInt(total.innerText) - 1;
+        pending.innerText = parseInt(pending.innerText) - 1;
+
+        // If the task was delayed, reduce delayed count
+        if (isDelayed) {
+            delayed.innerText = parseInt(delayed.innerText) - 1;
+        }
+
+        // Professional Console Log (Show this during demo)
+        console.log(`[AGENTIC SYNC]: Task ${rowId} resolved. Dashboard updated.`);
+
+        function markCompleted(id, name, wasDelayed) {
+    // 1. Hide the row
+    document.getElementById(id).style.display = "none";
+
+    // 2. Update the Dashboard Numbers
+    document.getElementById('count-total').innerText -= 1;
+    document.getElementById('count-pending').innerText -= 1;
+    if(wasDelayed) {
+        document.getElementById('count-delayed').innerText -= 1;
+    }
+
+    // 3. Add entry to Audit Log
+    const log = document.getElementById('audit-log');
+    const time = new Date().toLocaleTimeString();
+    log.innerHTML = `<div>[${time}] ACTION: "${name}" marked as Completed.</div>` + log.innerHTML;
+}
+    }
+</script>
+
+</body>
+</html>

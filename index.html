@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFlow AI | Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #0f172a;
+            --accent: #00f2fe;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --dim: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        .dark-mode {
+            --bg-main: #050810;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --border: #334155;
+            --dim: #94a3b8;
+        }
+
+        * { box-sizing: border-box; transition: background 0.3s ease, color 0.3s ease; }
+        body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- LOGIN --- */
+        #login-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--sidebar-bg); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: #1e293b; padding: 40px; border-radius: 24px; width: 380px; text-align: center; border: 1px solid rgba(255,255,255,0.1); color: white; }
+        .login-card input, .login-card select { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: none; background: #0f172a; color: white; outline: none; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: var(--sidebar-bg); padding: 30px 20px; display: flex; flex-direction: column; height: 100%; color: white; }
+        .logo { color: var(--accent); font-weight: 800; font-size: 1.5rem; margin-bottom: 50px; }
+        .nav-item { padding: 14px; cursor: pointer; border-radius: 12px; margin-bottom: 10px; color: #94a3b8; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+        .nav-item.active { background: var(--accent); color: var(--sidebar-bg); }
+        .logout-btn { margin-top: auto; color: #fb7185; padding: 14px; cursor: pointer; font-weight: 600; border: none; background: none; text-align: left; }
+
+        /* --- MAIN LAYOUT --- */
+        .main-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-nav { padding: 15px 40px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: flex-end; align-items: center; }
+        .profile-section { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .profile-circle { width: 40px; height: 40px; background: #0095ff; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+
+        .main-content { padding: 40px; overflow-y: auto; flex: 1; }
+        .page { display: none; height: 100%; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+        /* --- SETTINGS CENTERING --- */
+        #settings.active { display: flex; justify-content: center; align-items: center; }
+        .settings-card { background: var(--card-bg); padding: 40px; border-radius: 24px; border: 1px solid var(--border); width: 100%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        /* --- VOICE CHAT BAR --- */
+        .voice-chat-container { background: #0f172a; border-radius: 20px; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; color: white; border: 2px solid var(--accent); box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2); }
+        #rec-dot { width: 12px; height: 12px; background: #2dd4bf; border-radius: 50%; margin-right: 10px; }
+        .pulse { animation: pulse-red 1.5s infinite; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); background: #ef4444; } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); background: #ef4444; } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); background: #ef4444; } }
+
+        /* --- DASHBOARD UI --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: 20px; border: 1px solid var(--border); text-align: center; }
+        .stat-card h4 { margin: 0; color: var(--dim); font-size: 0.7rem; text-transform: uppercase; }
+        .stat-card p { font-size: 1.8rem; font-weight: 800; margin: 10px 0; }
+        
+        /* --- TASK CARDS --- */
+        .task-list-container { display: flex; flex-direction: column; gap: 15px; }
+        .task-card { background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; animation: slideIn 0.3s ease; }
+        .task-info h4 { margin: 0 0 5px 0; font-size: 1.1rem; }
+        .task-meta { font-size: 0.75rem; color: var(--dim); display: flex; gap: 15px; }
+        .task-meta span { font-weight: 600; color: var(--text-main); }
+        
+        .btn { padding: 10px 20px; border-radius: 10px; font-weight: 800; cursor: pointer; border: none; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+        .btn-accent { background: var(--accent); color: #0f172a; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+
+        .input-group { background: var(--card-bg); padding: 15px; border-radius: 15px; display: flex; gap: 10px; border: 1px solid var(--border); margin-bottom: 30px; }
+        .input-group input { flex: 1; border: none; outline: none; background: transparent; color: var(--text-main); font-size: 1rem; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-card">
+            <h1 style="color: var(--accent);">AutoFlow AI</h1>
+            <input type="text" id="login-user" placeholder="Username">
+            <input type="password" id="login-pass" placeholder="Password">
+            <select id="login-role">
+                <option value="Manager">Manager</option>
+                <option value="Employee">Employee</option>
+                <option value="AI Agent">AI Agent</option>
+            </select>
+            <button class="btn btn-accent" style="width:100%; justify-content: center;" onclick="handleLogin()">Login</button>
+        </div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="logo">AutoFlow AI</div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)">📊 Dashboard</div>
+        <div class="nav-item" onclick="showPage('audit', this)">📜 Audit Log</div>
+        <div class="nav-item" onclick="showPage('settings', this)">⚙️ Settings</div>
+        <button class="logout-btn" onclick="handleLogout()">🟧 Logout</button>
+    </aside>
+
+    <div class="main-container">
+        <header class="top-nav">
+            <div class="profile-section" onclick="showPage('settings')">
+                <div style="text-align: right">
+                    <div id="h-name" style="font-weight: 800;">User</div>
+                    <div id="h-role" style="color: #0095ff; font-size: 0.75rem; font-weight: 700;">Role</div>
+                </div>
+                <div class="profile-circle" id="prof-init">?</div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="dashboard" class="page active">
+                <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 25px;">Command Center</h1>
+                
+                <div class="voice-chat-container">
+                    <div style="display:flex; align-items:center;">
+                        <div id="rec-dot"></div>
+                        <span id="v-status" style="font-weight:800; font-size:0.8rem;">AI VOICE STANDBY</span>
+                    </div>
+                    <button class="btn btn-accent" id="voice-btn" onclick="toggleVoice()">🎙️ Start Voice Chat</button>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="task-in" placeholder="Manual Task: e.g. Fix UI Bugs @Agent-01 by 5 PM">
+                    <button class="btn btn-accent" onclick="addTask('manual')">Assign Task</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>Total</h4><p id="st-total">0</p></div>
+                    <div class="stat-card"><h4>Pending</h4><p id="st-pending" style="color:var(--warning)">0</p></div>
+                    <div class="stat-card"><h4>Completed</h4><p id="st-completed" style="color:var(--success)">0</p></div>
+                    <div class="stat-card"><h4>Delayed</h4><p id="st-delayed" style="color:var(--danger)">0</p></div>
+                </div>
+
+                <div style="background: var(--card-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border);">
+                    <h3>Live Task Operations</h3>
+                    <div id="live-tasks" class="task-list-container">
+                        <div style="color:var(--dim); text-align: center; padding: 20px;">No active tasks assigned.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="audit" class="page">
+                <h1>System Audit Log</h1>
+                <div id="log-feed" style="background:#0f172a; color:#fff; padding:25px; border-radius:20px; font-family:'JetBrains Mono'; height:500px; overflow-y:auto; font-size: 0.8rem;"></div>
+            </div>
+
+            <div id="settings" class="page">
+                <div class="settings-card">
+                    <h2 style="text-align:center;">Edit Profile</h2>
+                    <input type="text" id="u-email" value="user@autoflow.ai" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border);">
+                    <input type="password" id="u-pass" value="password123" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border);">
+                    <select id="u-role" style="width:100%; padding:10px; margin-bottom:20px; border-radius:8px; border:1px solid var(--border);">
+                        <option>Manager</option><option>Employee</option><option>AI Agent</option>
+                    </select>
+                    <button class="btn btn-accent" style="width:100%; justify-content:center;" onclick="saveSettings()">Save Changes</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let isRecording = false;
+        let currentUser = "User";
+        let stats = { total: 0, pending: 0, completed: 0, delayed: 0 };
+
+        function updateStats() {
+            document.getElementById('st-total').innerText = stats.total;
+            document.getElementById('st-pending').innerText = stats.pending;
+            document.getElementById('st-completed').innerText = stats.completed;
+            document.getElementById('st-delayed').innerText = stats.delayed;
+        }
+
+        function handleLogin() {
+            currentUser = document.getElementById('login-user').value || "User";
+            const role = document.getElementById('login-role').value;
+            document.getElementById('h-name').innerText = currentUser;
+            document.getElementById('h-role').innerText = role;
+            document.getElementById('prof-init').innerText = currentUser[0].toUpperCase();
+            document.getElementById('login-page').style.display = 'none';
+            log("AUTH", `User ${currentUser} logged in.`);
+        }
+
+        function toggleVoice() {
+            isRecording = !isRecording;
+            const dot = document.getElementById('rec-dot');
+            const btn = document.getElementById('voice-btn');
+            if(isRecording) {
+                dot.classList.add('pulse');
+                btn.innerText = "🛑 Processing...";
+                btn.classList.replace('btn-accent', 'btn-danger');
+                document.getElementById('v-status').innerText = "AI LISTENING...";
+                // Simulate AI finding a task from voice
+                setTimeout(() => {
+                    addTask('Voice Command: Review Q1 Analytics', 'AI-Agent-01');
+                    toggleVoice();
+                }, 2500);
+            } else {
+                dot.classList.remove('pulse');
+                btn.innerText = "🎙️ Start Voice Chat";
+                btn.classList.replace('btn-danger', 'btn-accent');
+                document.getElementById('v-status').innerText = "AI VOICE STANDBY";
+            }
+        }
+
+        function addTask(type, customName = null) {
+            let taskName = customName || document.getElementById('task-in').value;
+            if(!taskName && type === 'manual') return;
+
+            stats.total++;
+            stats.pending++;
+            updateStats();
+
+            const list = document.getElementById('live-tasks');
+            if(list.innerText.includes("No active tasks")) list.innerHTML = "";
+
+            const taskId = Date.now();
+            const assignee = type === 'manual' ? "Auto-Executor" : "Voice-Agent";
+            const deadline = new Date(Date.now() + 3600000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            const card = document.createElement('div');
+            card.className = 'task-card';
+            card.id = `task-${taskId}`;
+            card.innerHTML = `
+                <div class="task-info">
+                    <h4>${taskName}</h4>
+                    <div class="task-meta">
+                        <div>Assignee: <span>${assignee}</span></div>
+                        <div>By: <span>${currentUser}</span></div>
+                        <div>Due: <span>${deadline}</span></div>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="completeTask(${taskId})">✓ Complete</button>
+            `;
+            list.prepend(card);
+            log("TASK", `New Task: ${taskName} assigned to ${assignee}`);
+            document.getElementById('task-in').value = "";
+        }
+
+        function completeTask(id) {
+            const card = document.getElementById(`task-${id}`);
+            card.style.opacity = '0.5';
+            card.querySelector('button').remove();
+            card.innerHTML += `<span style="color:var(--success); font-weight:800;">COMPLETED</span>`;
+            
+            stats.pending--;
+            stats.completed++;
+            updateStats();
+            log("TASK", `Task ID ${id} marked as complete.`);
+        }
+
+        function log(tag, msg) {
+            const feed = document.getElementById('log-feed');
+            feed.innerHTML = `<div><span style="color:var(--accent)">[${new Date().toLocaleTimeString()}]</span> [${tag}] ${msg}</div>` + feed.innerHTML;
+        }
+
+        function showPage(id, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+        }
+
+        function saveSettings() { alert("Settings Saved"); log("USER", "Updated Profile"); }
+        function handleLogout() { location.reload(); }
+    </script>
+</body>
+</html>
